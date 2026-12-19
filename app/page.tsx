@@ -9,6 +9,7 @@ import portfolioImage1 from '@/src/assets/images/regenerated_image_1784638877525
 import portfolioImage2 from '@/src/assets/images/regenerated_image_1784638878272.avif';
 import portfolioImage3 from '@/src/assets/images/regenerated_image_1784638878970.avif';
 import portfolioImage4 from '@/src/assets/images/regenerated_image_1784638880303.avif';
+import HeroScrollSection from './HeroScrollSection';
 
 interface ProjectItem {
   id: string;
@@ -577,224 +578,19 @@ export default function Home() {
       {/* RENDER MAIN LANDING SECTIONS & HERO IF currentView === 'main' */}
       {currentView === 'main' && (
         <>
-          {/* HEADER & HERO CONTAINER - DUNE EXPERIENCE */}
-          <div className="relative w-full max-w-[1440px] mx-auto p-3 sm:p-5 md:p-8" id="home">
-        
-        {/* Main Frame Viewport Card */}
-        <div className="relative w-full min-h-[88vh] lg:min-h-[92vh] rounded-[24px] sm:rounded-[32px] md:rounded-[40px] border border-black bg-black overflow-hidden flex flex-col justify-between p-4 sm:p-6 md:p-10 shadow-[0_32px_80px_rgba(0,0,0,0.95)] select-none">
-          
-          {/* Background Layer: Full Hero Image & Ambient Overlays */}
-          <div className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
-            {/* Full Hero Image Background */}
-            <div 
-              className="absolute inset-0 bg-cover bg-no-repeat opacity-100 scale-105 translate-x-1 sm:translate-x-2 transition-all duration-700"
-              style={{ backgroundImage: `url('${heroImageUrl}')`, backgroundPosition: '51% center' }}
-            />
-
-            {/* Dark Gradient Vignettes for Crisp Top Navigation & Bottom Typography */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/60" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-black/25" />
-
-            {/* Subtle Vignette Overlays */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(8,8,10,0.5)_100%)]" />
-          </div>
-
-          {/* Center CP9 Logo Notch attached flush to top boundary with zero gap */}
-          <motion.div 
-            initial={{ y: -20, opacity: 0 }}
-            animate={!isLoading ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-1/2 -translate-x-1/2 -top-1.5 sm:-top-2 z-40 pointer-events-auto"
-          >
-            <div className="relative flex items-center justify-center">
-              {/* Custom SVG Notch Silhouette with seamless top-corner sweeping fillets & bottom rounded corners */}
-              <svg 
-                className="w-[180px] sm:w-[220px] md:w-[250px] h-[38px] sm:h-[44px] text-black drop-shadow-[0_12px_28px_rgba(0,0,0,0.95)] overflow-visible" 
-                viewBox="0 0 320 46" 
-                fill="none" 
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                {/* Notch Fill - Pure Black extending past top edge to eliminate any seam */}
-                <path 
-                  d="M -10 -10 L 330 -10 L 330 0 C 296 0, 284 12, 280 28 C 272 46, 260 46, 260 46 L 60 46 C 60 46, 48 46, 40 28 C 36 12, 24 0, -10 0 Z" 
-                  fill="currentColor" 
-                />
-                {/* Smooth Bottom & Side Border Highlight matching card boundary */}
-                <path 
-                  d="M 0 0 C 24 0, 36 12, 40 28 C 42 38, 48 46, 60 46 L 260 46 C 272 46, 278 38, 280 28 C 284 12, 296 0, 320 0" 
-                  stroke="rgba(255, 255, 255, 0.22)" 
-                  strokeWidth="1.2" 
-                  fill="none" 
-                />
-              </svg>
-
-              {/* Notch Content: Just CP9 */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex items-center text-white font-orbitron font-extrabold text-sm sm:text-base md:text-lg tracking-[0.35em] select-none">
-                  <span>CP9</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* DUNE TOP NAVIGATION HEADER WITH PERFECT SYMMETRY */}
-          <motion.header 
-            initial={{ opacity: 0, y: -20 }}
-            animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-30 grid grid-cols-2 w-full items-center"
-          >
-            {/* Left Half: HOME & SERVICES */}
-            <div className="flex items-center justify-between pl-3 sm:pl-6 md:pl-8 pr-12 sm:pr-20 md:pr-28 lg:pr-36 xl:pr-40">
-              {/* Left Balancer matching hamburger button size for identical symmetry */}
-              <div className="w-8 sm:w-9 h-8 sm:h-9 pointer-events-none opacity-0 shrink-0" />
-
-              {/* Left Nav Links */}
-              <div className="flex items-center gap-5 sm:gap-7 md:gap-9">
-                <button
-                  onClick={() => scrollToSection('home', 'Home')}
-                  className={`text-xs sm:text-sm font-orbitron font-medium tracking-[0.2em] transition-colors uppercase cursor-pointer ${
-                    currentView === 'main' && activeTab === 'Home' ? 'text-red-500 font-bold' : 'text-white/70 hover:text-red-500'
-                  }`}
-                >
-                  HOME
-                </button>
-                <button
-                  onClick={() => scrollToSection('services', 'Services')}
-                  className={`text-xs sm:text-sm font-orbitron font-medium tracking-[0.2em] transition-colors uppercase cursor-pointer ${
-                    currentView === 'main' && activeTab === 'Services' ? 'text-red-500 font-bold' : 'text-white/70 hover:text-red-500'
-                  }`}
-                >
-                  SERVICES
-                </button>
-              </div>
-            </div>
-
-            {/* Right Half: PRICING & CONTACT + Menu */}
-            <div className="flex items-center justify-between pr-3 sm:pr-6 md:pr-8 pl-12 sm:pl-20 md:pl-28 lg:pl-36 xl:pl-40">
-              {/* Right Nav Links */}
-              <div className="flex items-center gap-5 sm:gap-7 md:gap-9">
-                <button
-                  onClick={() => scrollToSection('pricing', 'Pricing')}
-                  className={`text-xs sm:text-sm font-orbitron font-medium tracking-[0.2em] transition-colors uppercase cursor-pointer ${
-                    currentView === 'main' && activeTab === 'Pricing' ? 'text-red-500 font-bold' : 'text-white/70 hover:text-red-500'
-                  }`}
-                >
-                  PRICING
-                </button>
-                <button
-                  onClick={() => scrollToSection('contact', 'Contact')}
-                  className={`text-xs sm:text-sm font-orbitron font-medium tracking-[0.2em] transition-colors uppercase cursor-pointer ${
-                    currentView === 'main' && activeTab === 'Contact' ? 'text-red-500 font-bold' : 'text-white/70 hover:text-red-500'
-                  }`}
-                >
-                  CONTACT
-                </button>
-              </div>
-
-              {/* Far Right Action Controls: Menu */}
-              <div className="flex items-center gap-2.5 shrink-0">
-                {/* Circular Hamburger Menu Button */}
-                <button
-                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  aria-label="Toggle navigation menu"
-                  className="w-8 sm:w-9 h-8 sm:h-9 rounded-full border border-white/15 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center gap-1 hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  {isMobileMenuOpen ? (
-                    <X className="w-4 h-4 text-white" />
-                  ) : (
-                    <>
-                      <span className="w-3.5 sm:w-4 h-[1.5px] bg-white" />
-                      <span className="w-3.5 sm:w-4 h-[1.5px] bg-white" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </motion.header>
-
-          {/* Mobile Overlay Navigation Drawer */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-                className="absolute top-16 left-4 right-4 z-50 p-6 rounded-2xl bg-[#0c0c0e]/95 border border-white/15 backdrop-blur-xl shadow-2xl flex flex-col gap-3 text-center"
-              >
-                {[
-                  { name: 'HOME', action: () => scrollToSection('home', 'Home') },
-                  { name: 'SERVICES', action: () => scrollToSection('services', 'Services') },
-                  { name: 'ALL PROJECTS', action: openProjectsPage },
-                  { name: 'PRICING', action: () => scrollToSection('pricing', 'Pricing') },
-                  { name: 'HIRE US / CONTACT', action: () => scrollToSection('contact', 'Contact') },
-                ].map((item) => (
-                  <button
-                    key={item.name}
-                    onClick={item.action}
-                    className="py-3 px-4 font-orbitron font-bold tracking-[0.25em] text-sm text-white/80 hover:text-red-500 hover:bg-white/5 rounded-xl transition-all cursor-pointer text-center uppercase"
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* MAIN HERO CONTENT */}
-          <div className="relative z-20 flex flex-col md:flex-row justify-between items-start md:items-end my-auto py-8 sm:py-12 md:py-16 gap-8">
-            
-            {/* Bold Dune Headline & Subtitle */}
-            <motion.div 
-              initial={{ opacity: 0, x: -30 }}
-              animate={!isLoading ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl space-y-4 sm:space-y-5 text-left z-20"
-            >
-              <h1 className="font-syncopate font-bold text-lg sm:text-2xl md:text-3xl lg:text-[2.2rem] xl:text-[2.5rem] leading-[1.18] tracking-wider uppercase text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
-                WE HELP<br />
-                ECOM BRANDS<br />
-                TO DOMINATE.
-              </h1>
-
-              <p className="font-sans text-xs sm:text-sm md:text-base text-white/80 font-light leading-relaxed max-w-xs sm:max-w-sm md:max-w-md drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] -mt-2 sm:-mt-3 ml-1 sm:ml-2 tracking-wide">
-                A system that hits like steroids for businesses.
-              </p>
-            </motion.div>
-
-          </div>
-
-          {/* BOTTOM GIANT TYPOGRAPHY - Layered on top of the hero image */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-30 w-full flex items-center justify-between pt-4 sm:pt-6 border-t border-white/10 select-none overflow-hidden backdrop-blur-[2px]"
-          >
-            <div className="font-orbitron font-extrabold text-xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-white tracking-widest leading-none w-full flex justify-between items-center drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
-              {"CLOSE THE LOOP".split("").map((char, index) => (
-                <span 
-                  key={index} 
-                  className={char === " " ? "w-2 sm:w-4 md:w-6 inline-block" : index === 0 ? "text-red-500 font-bold" : "font-bold text-white"}
-                >
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-
-        </div>
-      </div>
-
+          {/* PINNED HERO SCROLL ANIMATION SECTION */}
+          <HeroScrollSection 
+            onContactClick={focusNameInput} 
+            onExploreClick={() => scrollToSection('services', 'Services')} 
+          />
 
           {/* SECOND SECTION: Defining the Future of Brands */}
       <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-        viewport={{ once: true, margin: "-100px" }}
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        viewport={{ once: true, amount: 0.05 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-7xl mx-auto py-16 sm:py-24 lg:py-32 px-6 md:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center border-t border-black overflow-hidden"
+        className="relative z-10 w-full max-w-7xl mx-auto mt-0 pt-0 pb-16 sm:pb-24 lg:pb-28 px-6 md:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center overflow-hidden"
       >
         {/* Left Side: Car Image Card */}
         <div className="lg:col-span-5 relative group w-full">

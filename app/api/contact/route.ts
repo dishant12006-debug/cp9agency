@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addContact } from '@/lib/db';
+import { addContact } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, service, budget, message } = body;
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const email = typeof body?.email === 'string' ? body.email.toLowerCase().trim() : '';
+    const service = typeof body?.service === 'string' ? body.service.trim() : '';
+    const budget = typeof body?.budget === 'string' ? body.budget.trim() : '';
+    const message = typeof body?.message === 'string' ? body.message.trim() : '';
 
-    // Simple validation
     if (!name || !email || !service || !budget || !message) {
       return NextResponse.json(
         { error: 'All fields (name, email, service, budget, message) are required.' },
@@ -14,14 +17,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { error: 'Please enter a valid email address.' },
         { status: 400 }
       );
     }
 
-    const savedSubmission = addContact({
+    const savedSubmission = await addContact({
       name,
       email,
       service,

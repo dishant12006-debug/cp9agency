@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addNewsletter } from '@/lib/db';
+import { addNewsletter } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email } = body;
+    const email = typeof body?.email === 'string' ? body.email.toLowerCase().trim() : '';
 
-    // Simple validation
     if (!email) {
       return NextResponse.json(
         { error: 'Email address is required.' },
@@ -14,18 +13,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { error: 'Please enter a valid email address.' },
         { status: 400 }
       );
     }
 
-    const added = addNewsletter(email);
+    const added = await addNewsletter(email);
     if (!added) {
       return NextResponse.json(
         { error: 'This email is already subscribed to our newsletter!' },
-        { status: 400 }
+        { status: 409 }
       );
     }
 

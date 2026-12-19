@@ -1,23 +1,24 @@
-import { NextResponse } from 'next/server';
-import { readDb } from '@/lib/db';
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminRequest } from '@/lib/admin-auth';
+import { getAllContacts, getAllNewsletter } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!verifyAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const db = readDb();
-    // Return sorted submissions (newest first)
-    const contactsSorted = [...db.contacts].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-    const newsletterSorted = [...db.newsletter].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    const [contacts, newsletter] = await Promise.all([
+      getAllContacts(),
+      getAllNewsletter(),
+    ]);
 
     return NextResponse.json({
       success: true,
-      contacts: contactsSorted,
-      newsletter: newsletterSorted,
+      contacts,
+      newsletter,
     });
   } catch (error) {
     console.error('API Admin Submissions error:', error);

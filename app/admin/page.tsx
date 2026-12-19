@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Search, Download, User, Mail, DollarSign, Calendar, RefreshCw, Layers, CheckCircle2, ChevronRight, Inbox, Eye, X } from 'lucide-react';
+import { ArrowLeft, Search, Download, User, Mail, DollarSign, Calendar, RefreshCw, Layers, CheckCircle2, ChevronRight, Inbox, Eye, X, Lock, LogOut } from 'lucide-react';
 import Link from 'next/link';
 
 interface ContactSubmission {
@@ -24,6 +24,10 @@ export default function AdminDashboard() {
   const [contacts, setContacts] = useState<ContactSubmission[]>([]);
   const [newsletter, setNewsletter] = useState<NewsletterSubscriber[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isLocked, setIsLocked] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authenticating, setAuthenticating] = useState(false);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState<'contacts' | 'newsletter'>('contacts');
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,10 +40,16 @@ export default function AdminDashboard() {
     setError('');
     try {
       const response = await fetch('/api/admin/submissions');
+      if (response.status === 401) {
+        setIsLocked(true);
+        return;
+      }
       if (!response.ok) {
-        throw new Error('Failed to load submissions.');
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to load submissions.');
       }
       const data = await response.json();
+      setIsLocked(false);
       setContacts(data.contacts || []);
       setNewsletter(data.newsletter || []);
     } catch (err: any) {
@@ -47,6 +57,37 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminPassword.trim()) return;
+    setAuthenticating(true);
+    setAuthError('');
+    try {
+      const response = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPassword }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Invalid password.');
+      }
+      setAdminPassword('');
+      await fetchData();
+    } catch (err: any) {
+      setAuthError(err.message || 'Authentication failed.');
+    } finally {
+      setAuthenticating(false);
+    }
+  };
+
+  const handleLock = async () => {
+    await fetch('/api/admin/auth', { method: 'DELETE' });
+    setContacts([]);
+    setNewsletter([]);
+    setIsLocked(true);
   };
 
   useEffect(() => {
@@ -128,6 +169,53 @@ export default function AdminDashboard() {
     document.body.removeChild(link);
   };
 
+  if (isLocked) {
+    return (
+      <div className="min-h-screen bg-[#050508] text-white font-sans flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-red-500/10 blur-[150px] pointer-events-none" />
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-8 relative z-10 shadow-2xl">
+          <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-6">
+            <Lock className="w-5 h-5 text-red-400" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight mb-2">CP9 Admin Access</h1>
+          <p className="text-white/50 text-sm mb-6">
+            Enter your <code className="text-white/80">ADMIN_SECRET_KEY</code> to view leads and newsletter subscribers.
+          </p>
+          <form onSubmit={handleUnlock} className="space-y-4">
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Enter admin password..."
+              required
+              autoFocus
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-red-500/50 transition-colors"
+            />
+            {authError && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                {authError}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={authenticating}
+              className="w-full py-3 rounded-xl bg-[#e01a2e] hover:bg-[#c5162a] text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
+            >
+              {authenticating ? 'Verifying...' : 'Unlock Dashboard'}
+            </button>
+          </form>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/40 hover:text-white mt-6 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to site
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#050508] text-white font-sans selection:bg-white selection:text-black antialiased relative overflow-x-hidden">
       {/* Background glow effects */}
@@ -151,14 +239,24 @@ export default function AdminDashboard() {
             <p className="text-white/50 text-sm mt-1">Manage leads and newsletter subscribers in real-time.</p>
           </div>
 
-          <button
-            onClick={fetchData}
-            disabled={loading}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-semibold tracking-wide transition-all duration-300 disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh Data
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={fetchData}
+              disabled={loading}
+              className="flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-semibold tracking-wide transition-all duration-300 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              Refresh Data
+            </button>
+            <button
+              onClick={handleLock}
+              className="flex items-center gap-2 px-4 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400 text-sm font-semibold tracking-wide transition-all duration-300 cursor-pointer"
+              title="Lock Dashboard"
+            >
+              <LogOut className="w-4 h-4" />
+              Lock
+            </button>
+          </div>
         </div>
 
         {/* Stats Cards Grid */}
@@ -201,7 +299,7 @@ export default function AdminDashboard() {
             </div>
             <div className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2">Conversion Status</div>
             <div className="text-3xl font-extrabold">100%</div>
-            <div className="text-[10px] text-emerald-400 mt-2 font-semibold">All data captured locally</div>
+            <div className="text-[10px] text-emerald-400 mt-2 font-semibold">Synced with Supabase</div>
           </div>
         </div>
 
