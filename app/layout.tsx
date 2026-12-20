@@ -21,8 +21,9 @@ const syncopate = Syncopate({
 });
 
 export const metadata: Metadata = {
-  title: 'DUNE - Arrakis Experience',
-  description: 'Beyond the dunes lies the destiny of the universe.',
+  title: 'CP9',
+  description:
+    'CP9 — Next-Gen Ecom Agency helping growing brands dominate with high-converting web design and closed-loop email systems.',
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
