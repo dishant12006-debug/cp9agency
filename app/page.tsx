@@ -580,20 +580,27 @@ export default function Home() {
         <>
           {/* PINNED HERO SCROLL ANIMATION SECTION */}
           <HeroScrollSection 
+            ready={!isLoading}
             onContactClick={focusNameInput} 
             onExploreClick={() => scrollToSection('services', 'Services')} 
           />
 
           {/* SECOND SECTION: Defining the Future of Brands */}
       <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-        viewport={{ once: true, amount: 0.05 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-7xl mx-auto mt-0 pt-0 pb-16 sm:pb-24 lg:pb-28 px-6 md:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center overflow-hidden"
+        initial={{ opacity: 0, y: 36 }}
+        whileInView={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-7xl mx-auto pt-14 sm:pt-20 lg:pt-28 pb-16 sm:pb-24 lg:pb-28 px-6 md:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center overflow-hidden"
       >
         {/* Left Side: Car Image Card */}
-        <div className="lg:col-span-5 relative group w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.97 }}
+          whileInView={!isLoading ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.97 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-5 relative group w-full"
+        >
           {/* Ambient subtle glow */}
           <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/10 to-orange-500/10 rounded-[24px] blur-xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-300" />
           
@@ -607,10 +614,16 @@ export default function Home() {
               referrerPolicy="no-referrer"
             />
           </div>
-        </div>
+        </motion.div>
 
         {/* Right Side: Headline and copy */}
-        <div className="lg:col-span-7 flex flex-col items-start gap-4 sm:gap-6 relative z-20">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-7 flex flex-col items-start gap-4 sm:gap-6 relative z-20"
+        >
           {/* Globe Icon Container */}
           <div className="flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-white/[0.05] text-white/80 backdrop-blur-md">
             <Globe className="w-4.5 h-4.5 animate-[spin_30s_linear_infinite]" />
@@ -638,7 +651,7 @@ export default function Home() {
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </motion.button>
-        </div>
+        </motion.div>
 
         {/* Elegant wireframe vector background details (bottom right) */}
         <div className="absolute right-0 bottom-0 pointer-events-none opacity-20 -z-10 translate-x-1/4 lg:translate-x-12 translate-y-12 select-none">
